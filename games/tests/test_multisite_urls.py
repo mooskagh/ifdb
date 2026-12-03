@@ -1,7 +1,16 @@
+import copy
+import os.path
+
+from django.conf import settings
 from django.test import TestCase, override_settings
 from django.test.client import RequestFactory
 from django.urls import reverse
 from django.urls.exceptions import NoReverseMatch
+from django.utils.timezone import now
+
+from core.models import User
+from curation.models import GameCuration
+from games.models import Game, GameRevision
 
 
 class MultiSiteUrlTest(TestCase):
@@ -90,3 +99,49 @@ class MultiSiteUrlTest(TestCase):
             result = template.render(Context({"competitions": competitions}))
             self.assertIn('<a href="/jam/zok-2013/"', result)
             self.assertIn("ZOK 2013", result)
+
+    def test_show_game_as_admin_on_multisite_urls(self):
+        admin = User.objects.create_superuser(
+            username="admin", email="admin@example.com", password="secret"
+        )
+        game = Game.objects.create(
+            title="Test Game",
+            creation_time=now(),
+            state=Game.State.PUBLISHED,
+        )
+        rev = GameRevision.objects.create(
+            game=game,
+            created_at=now(),
+            published_at=now(),
+            status=GameRevision.Status.ACCEPTED,
+            origin=GameRevision.Origin.MANUAL_EDIT,
+            canonical_text='---\n- name: "Test Game"\n---\n',
+        )
+        game.published_revision = rev
+        game.save(update_fields=["published_revision"])
+        GameCuration.objects.create(
+            game=game, state=GameCuration.State.SETTLED
+        )
+
+        self.client.force_login(admin)
+
+        for site, urlconf in (
+            ("zok", "zok.urls"),
+            ("kontigr", "kontigr.urls"),
+        ):
+            templates = copy.deepcopy(settings.TEMPLATES)
+            templates[0]["DIRS"] = [
+                *templates[0]["DIRS"],
+                os.path.join(settings.BASE_DIR, f"{site}/templates"),
+            ]
+            with override_settings(ROOT_URLCONF=urlconf, TEMPLATES=templates):
+                response = self.client.get(f"/game/{game.pk}/")
+                self.assertEqual(response.status_code, 200)
+                self.assertNotContains(response, "Модерация")
+
+        with override_settings(ROOT_URLCONF="ifdb.urls"):
+            response = self.client.get(f"/game/{game.pk}/")
+            self.assertEqual(response.status_code, 200)
+            self.assertContains(
+                response, reverse("curation_history_detail", args=[game.pk])
+            )

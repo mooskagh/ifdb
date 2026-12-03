@@ -12,7 +12,7 @@ from django.db.models.functions import Coalesce
 from django.http import Http404
 from django.http.response import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import reverse
+from django.urls import NoReverseMatch, reverse
 from django.utils import timezone
 from django.views.decorators.csrf import ensure_csrf_cookie
 
@@ -173,9 +173,14 @@ def store_game(request):
         if apply:
             return redirect(reverse("show_game", kwargs={"game_id": game.id}))
         if request.user.is_superuser:
-            return redirect(
-                reverse("curation_history_detail", kwargs={"game_id": game.id})
-            )
+            try:
+                return redirect(
+                    reverse(
+                        "curation_history_detail", kwargs={"game_id": game.id}
+                    )
+                )
+            except NoReverseMatch:
+                pass
         return redirect(reverse("list_games"))
 
     if not can_add_game(request.user):
@@ -197,9 +202,12 @@ def store_game(request):
     if apply:
         return redirect(reverse("show_game", kwargs={"game_id": game.id}))
     if request.user.is_superuser:
-        return redirect(
-            reverse("curation_history_detail", kwargs={"game_id": game.id})
-        )
+        try:
+            return redirect(
+                reverse("curation_history_detail", kwargs={"game_id": game.id})
+            )
+        except NoReverseMatch:
+            pass
     return redirect(reverse("list_games"))
 
 
