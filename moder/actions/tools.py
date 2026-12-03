@@ -3,6 +3,7 @@ from logging import getLogger
 
 from django.http.response import JsonResponse
 from django.template.loader import render_to_string
+from django.urls import NoReverseMatch
 
 logger = getLogger("web")
 
@@ -145,7 +146,12 @@ def GetModerActions(request, context, obj=None):
     res = []
     for x in ACTIONS:
         if x.GetContext() == context and x.IsAllowed(request, obj):
-            res.append(x(request, obj))
+            action = x(request, obj)
+            try:
+                action.GetUrl()
+            except NoReverseMatch:
+                continue
+            res.append(action)
 
     return res
 
