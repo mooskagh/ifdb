@@ -1,3 +1,4 @@
+import logging
 import mimetypes
 import os
 import re
@@ -392,6 +393,17 @@ def fetch_url(
             failing_since=None,
             last_error=None,
         )
+
+        if outcome in (FetchOutcome.CREATED, FetchOutcome.REUSED):
+            try:
+                from curation.playables import notify_playable_candidate
+
+                notify_playable_candidate(url, url_fetch=fetch_row)
+            except Exception:
+                logging.getLogger("crawler").exception(
+                    "Failed playable candidate notification for url %s",
+                    url.pk,
+                )
 
         return FetchResult(
             outcome=outcome,

@@ -144,11 +144,13 @@ def is_provisional_upload(
     return True, rel
 
 
-def finalize_provisional_uploads(game: Game, info: Any) -> None:
+def finalize_provisional_uploads(game: Game, info: Any) -> list[URL]:
     """Finalize provisional uploads in gameinfo.urls into /f/g/<game_id>/...
 
     Rewrites entry.url and sets entry.url_id before persistence.
+    Returns the list of finalized URL objects.
     """
+    finalized: list[URL] = []
     for entry in getattr(info, "urls", []):
         is_prov, rel = is_provisional_upload(entry.url, entry.url_id)
         if not is_prov or not rel:
@@ -247,6 +249,7 @@ def finalize_provisional_uploads(game: Game, info: Any) -> None:
 
         entry.url = final_url
         entry.url_id = final_url_obj.id
+        finalized.append(final_url_obj)
 
         # Clean up provisional URL record and staging file
         prov_qs = URL.objects.filter(original_url=prov_orig_url).filter(
@@ -261,3 +264,5 @@ def finalize_provisional_uploads(game: Game, info: Any) -> None:
                 settings.UPLOADS_FS.delete(staging_rel)
 
         transaction.on_commit(_cleanup_staging)
+
+    return finalized

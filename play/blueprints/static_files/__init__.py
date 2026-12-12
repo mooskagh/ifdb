@@ -9,6 +9,7 @@ import charset_normalizer
 from core.archives import Archive, ArchiveError, extract_archive, open_archive
 from play.blueprint import (
     BlueprintSpec,
+    Compatibility,
     GenerateResult,
     GenerateSpec,
     insert_telemetry,
@@ -108,16 +109,20 @@ def get_spec() -> BlueprintSpec:
     return BlueprintSpec(name="Static files", versions=["1"])
 
 
-def accepts(filename: Path, **kwargs: object) -> bool:
+def accepts(filename: Path, **kwargs: object) -> Compatibility:
     if not filename.is_file():
-        return False
+        return Compatibility.NONE
     if _is_html_file(filename.name):
-        return True
+        return Compatibility.PARTIAL
     try:
         with open_archive(filename) as archive:
-            return find_unpack_target(archive) is not None
+            return (
+                Compatibility.PARTIAL
+                if find_unpack_target(archive) is not None
+                else Compatibility.NONE
+            )
     except (ArchiveError, OSError):
-        return False
+        return Compatibility.NONE
 
 
 def _publish(stage: Path, destination: Path) -> None:

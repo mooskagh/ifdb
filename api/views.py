@@ -1,6 +1,7 @@
 import base64
 import hashlib
 import json
+import logging
 import time
 from typing import TYPE_CHECKING, Any, cast
 
@@ -22,6 +23,7 @@ from curation.overrides import (
     build_initial_overrides,
     update_overrides_from_diff,
 )
+from curation.playables import notify_playable_candidate
 from games import gameinfo
 from games.models import (
     Game,
@@ -473,6 +475,15 @@ def file_upload(
             curation.save(
                 update_fields=["include_overrides", "exclude_overrides"]
             )
+
+    try:
+        notify_playable_candidate(url, url_fetch=fetch, game_id=game.id)
+    except Exception:
+        logging.getLogger("curation").exception(
+            "Failed playable candidate notification for game %s url %s",
+            game.id,
+            url.id,
+        )
 
     return JsonResponse(
         {

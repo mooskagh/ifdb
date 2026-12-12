@@ -241,6 +241,10 @@ logging.config.dictConfig({
 ADMINS = [("Alexander Lyashuk", "crem@crem.xyz")]
 CURATION_NOTIFICATION_EMAIL = env("CURATION_NOTIFICATION_EMAIL", default=None)
 CURATION_NOTIFICATION_BASE_URL = "https://db.crem.xyz"
+PLAYABLE_NOTIFY_NEW = env.bool("PLAYABLE_NOTIFY_NEW", default=True)
+PLAYABLE_NOTIFY_VERSION_UPDATE = env.bool(
+    "PLAYABLE_NOTIFY_VERSION_UPDATE", default=True
+)
 PLAYABLE_DIR = env(
     "PLAYABLE_DIR", default=os.path.join(BASE_DIR, "tmp", "playables")
 )
