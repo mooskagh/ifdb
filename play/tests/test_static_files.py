@@ -18,6 +18,7 @@ from games.models import (
 )
 from play.blueprint import (
     TELEMETRY_SCRIPT,
+    Compatibility,
     GenerateSpec,
     discover_blueprints,
 )
@@ -51,6 +52,21 @@ class StaticFilesTests(SimpleTestCase):
             if info.name == "static_files"
         )
         self.assertEqual(static_bp.get_spec().name, "Static files")
+
+    def test_accepts_returns_partial_never_full(self) -> None:
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            html_file = root / "game.html"
+            html_file.write_text("<h1>Hello</h1>", encoding="utf-8")
+            self.assertEqual(accepts(html_file), Compatibility.PARTIAL)
+
+            zip_file = root / "game.zip"
+            _write_zip(zip_file, {"index.html": b"<h1>Hello</h1>"})
+            self.assertEqual(accepts(zip_file), Compatibility.PARTIAL)
+
+            txt_file = root / "readme.txt"
+            txt_file.write_text("just text", encoding="utf-8")
+            self.assertEqual(accepts(txt_file), Compatibility.NONE)
 
     def test_accepts_root_index(self) -> None:
         cases = (

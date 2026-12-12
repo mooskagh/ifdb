@@ -25,6 +25,7 @@ from play.services import PinnedURLError, format_pinned_url_error
 
 from .models import GameCuration, GameHistoryAuditLog
 from .overrides import build_initial_overrides, update_overrides_from_diff
+from .playables import notify_playable_candidate
 
 
 def editor_payload_to_gameinfo(data: dict) -> GameInfo:
@@ -77,7 +78,7 @@ def store_manual_edit(
     previous_edit = _latest_applied_edit(game)
     before = previous_edit.canonical_text if previous_edit else ""
     info = editor_payload_to_gameinfo(data)
-    finalize_provisional_uploads(game, info)
+    finalized_urls = finalize_provisional_uploads(game, info)
     _validate_pinned_urls(game, info)
     if not can_manage_internal_tags(user):
         internal_tags = [
@@ -147,6 +148,9 @@ def store_manual_edit(
         curation_fields = ["state", "note"]
     GameHistoryAuditLog.record_note_change(game, user, old_note, curation.note)
     curation.save(update_fields=curation_fields)
+    if apply:
+        for uploaded_url in finalized_urls:
+            notify_playable_candidate(uploaded_url, game_id=game.id)
     return edit
 
 
@@ -205,6 +209,11 @@ def store_manual_add(
     else:
         game.publish_revision(edit, actor=user)
         PostNewGameToDiscord(game.id)
+        for gu in game.gameurl_set.filter(
+            url__is_uploaded=True,
+            category__symbolic_id="download_direct",
+        ).select_related("url"):
+            notify_playable_candidate(gu.url, game_id=game.id)
     return edit
 
 
