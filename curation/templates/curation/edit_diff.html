@@ -89,34 +89,40 @@
         {% endif %}
     </div>
     {% if show_actions %}
-    <form class="curation-save" method="post" id="curation-save-form">
+    <form class="curation-save curation-save--edit" method="post" id="curation-save-form">
         {% csrf_token %}
         <input type="hidden" name="has_diff_checkboxes" value="1">
-        {% if show_require_review or show_auto_accept %}
-        <label class="curation-save__checkbox">
-            <input type="checkbox" name="require_review"{% if require_review_checked %} checked{% endif %}>
-            В дальнейшем отсылать все правки на проверку
-        </label>
-        {% endif %}
-        <label>
-            и перейти
-            <select name="next">
-                {% if has_next_edit %}
-                <option value="next_edit" selected>к следующей правке на проверку</option>
-                {% endif %}
-                <option value="list"{% if not has_next_edit %} selected{% endif %}>к списку игр</option>
-                {% if game.state == "PUBLISHED" %}
-                <option value="edit_game">к редактированию игры</option>
-                <option value="game">к игре</option>
-                {% endif %}
-                <option value="history">к админке игры</option>
-                <option value="stay">остаться тут</option>
-            </select>
-        </label>
-        <button type="submit" name="action" value="accept">Принять</button>
-        <button type="submit" name="action" value="reject_canonical" title="Отклонить правку и сделать текущее каноническим (записать в переопределения)">Отклонить (закрепить текущее)</button>
-        <button type="submit" name="action" value="reject_repropose" class="button-gray" title="Отклонить правку без сохранения в переопределения (в дальнейшем снова присылать на проверку)">Отклонить (спрашивать снова)</button>
-        <button type="submit" name="action" value="skip">Пропустить</button>
+        <div class="curation-save__options">
+            {% if show_require_review or show_auto_accept %}
+            <label class="curation-save__checkbox">
+                <input type="checkbox" name="require_review"{% if require_review_checked %} checked{% endif %}>
+                В дальнейшем отсылать все правки на проверку
+            </label>
+            {% endif %}
+            <label class="curation-save__next">
+                После действия перейти
+                <select name="next">
+                    {% if has_next_edit %}
+                    <option value="next_edit" selected>к следующей правке на проверку</option>
+                    {% endif %}
+                    <option value="list"{% if not has_next_edit %} selected{% endif %}>к списку игр</option>
+                    {% if game.state == "PUBLISHED" %}
+                    <option value="edit_game">к редактированию игры</option>
+                    <option value="game">к игре</option>
+                    {% endif %}
+                    <option value="history">к админке игры</option>
+                    <option value="stay">остаться тут</option>
+                </select>
+            </label>
+        </div>
+        <div class="curation-save__actions">
+            <button type="submit" name="action" value="accept" class="curation-btn curation-btn--accept">Принять</button>
+            <div class="curation-save__reject-group">
+                <button type="submit" name="action" value="reject_canonical" class="curation-btn curation-btn--reject" title="Отклонить правку и сделать текущее каноническим (записать в переопределения)">Отклонить (закрепить текущее)</button>
+                <button type="submit" name="action" value="reject_repropose" class="curation-btn curation-btn--reject-soft" title="Отклонить правку без сохранения в переопределения (в дальнейшем снова присылать на проверку)">Отклонить (спрашивать снова)</button>
+            </div>
+            <button type="submit" name="action" value="skip" class="curation-btn curation-btn--skip">Пропустить</button>
+        </div>
     </form>
     {% endif %}
     {% if settled_action %}
