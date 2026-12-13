@@ -4096,17 +4096,80 @@ progress.curation-scan-progress-bar {
     justify-content: flex-end;
     padding: 8px 12px;
 }
+.curation-save--edit {
+    align-items: stretch;
+    border-top: 1px solid #e6e6e6;
+    flex-direction: column;
+    gap: 10px;
+    padding: 10px 12px;
+}
+.curation-save__options {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+}
 .curation-save__checkbox {
     margin-right: auto;
 }
-.curation-save button.button-gray {
-    background-color: #e6e6e6;
-    color: #444;
-    box-shadow: none;
-    border: 1px solid #ccc;
+.curation-save__next {
+    margin-left: auto;
 }
-.curation-save button.button-gray:hover {
-    background-color: #d8d8d8;
+.curation-save__actions {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 20px;
+}
+.curation-save__reject-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.curation-btn {
+    border-radius: 3px;
+    font-size: 13px;
+    line-height: 1.3;
+    padding: 7px 14px;
+    white-space: nowrap;
+}
+.curation-btn--accept {
+    background-color: #388e3c;
+    border: 1px solid #2e7d32;
+    color: #fff;
+    font-weight: 600;
+}
+.curation-btn--accept:hover {
+    background-color: #2e7d32;
+}
+.curation-btn--reject {
+    background-color: #c62828;
+    border: 1px solid #b71c1c;
+    color: #fff;
+}
+.curation-btn--reject:hover {
+    background-color: #a81d1d;
+}
+.curation-btn--reject-soft {
+    background-color: #fff5f5;
+    border: 1px solid #d99b9b;
+    box-shadow: none;
+    color: #b71c1c;
+}
+.curation-btn--reject-soft:hover {
+    background-color: #fde8e8;
+    border-color: #c62828;
+    color: #8e1515;
+}
+.curation-btn--skip {
+    background-color: #f0f0f0;
+    border: 1px solid #ccc;
+    box-shadow: none;
+    color: #444;
+    margin-left: auto;
+}
+.curation-btn--skip:hover {
+    background-color: #e2e2e2;
     color: #222;
 }
 .curation-edit-action-dialog {
