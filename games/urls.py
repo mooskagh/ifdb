@@ -19,6 +19,7 @@ urlpatterns = [
     path("game/search/", views.search_game, name="search_game"),
     path("game/", views.list_games, name="list_games"),
     path("game/<int:game_id>/", views.show_game, name="show_game"),
+    path("draft/<str:secret>/", views.show_draft, name="show_draft"),
     # Authors
     path("author/", views.list_authors, name="list_authors"),
     path("author/<int:author_id>/", views.show_author, name="show_author"),

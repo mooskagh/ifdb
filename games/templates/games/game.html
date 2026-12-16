@@ -7,6 +7,14 @@
 {% block content %}
 
 <main>
+{% if is_draft %}
+<div class="card card--yellow">
+    <div class="card--header">Черновик</div>
+    <div class="card--body">
+        Это черновик игры. Страница доступна только по секретной ссылке.
+    </div>
+</div>
+{% endif %}
 {% include "./game_title_card.html" %}  
 <div class="game--content-grid">
     <div class="game--content-main">

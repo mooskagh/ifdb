@@ -541,6 +541,9 @@
                 <div class="game--info-row-value">
                     {% if game.state == "PUBLISHED" %}
                     <a href="{% url 'show_game' game.pk %}">{{ game.title }}</a>
+                    {% elif draft_url %}
+                    <a href="{{ draft_url }}">{{ game.title }}</a> ({{ game.get_state_display }})
+                    <span class="curation-meta"><a href="{% url 'edit_game' game.pk %}">редактировать</a></span>
                     {% else %}
                     {{ game.title }} ({{ game.get_state_display }})
                     <span class="curation-meta"><a href="{% url 'edit_game' game.pk %}">редактировать</a></span>

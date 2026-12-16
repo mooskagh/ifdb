@@ -102,9 +102,11 @@ class GamePermissionsTest(TestCase):
     def test_can_comment_and_vote_and_add(self) -> None:
         self.assertFalse(can_comment_game(self.anon, self.published_game))
         self.assertTrue(can_comment_game(self.user, self.published_game))
+        self.assertFalse(can_comment_game(self.user, self.draft_game))
 
         self.assertFalse(can_vote_game(self.anon, self.published_game))
         self.assertTrue(can_vote_game(self.user, self.published_game))
+        self.assertFalse(can_vote_game(self.user, self.draft_game))
 
         self.assertFalse(can_add_game(self.anon))
         self.assertTrue(can_add_game(self.user))
