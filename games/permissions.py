@@ -48,11 +48,19 @@ def can_delete_game(user: User | AnonymousUser, game: Game) -> bool:
 
 
 def can_comment_game(user: User | AnonymousUser, game: Game) -> bool:
-    return bool(user.is_authenticated and user.is_active)
+    return bool(
+        game.state == Game.State.PUBLISHED
+        and user.is_authenticated
+        and user.is_active
+    )
 
 
 def can_vote_game(user: User | AnonymousUser, game: Game) -> bool:
-    return bool(user.is_authenticated and user.is_active)
+    return bool(
+        game.state == Game.State.PUBLISHED
+        and user.is_authenticated
+        and user.is_active
+    )
 
 
 def can_add_game(user: User | AnonymousUser) -> bool:

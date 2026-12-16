@@ -21,6 +21,7 @@ from curation.manual import store_manual_add, store_manual_edit
 from moder.actions import GetModerActions
 from moder.userlog import LogAction
 
+from .draft_token import decode_draft_token
 from .game_details import GameDetailsBuilder, GetCommentVotes, StarsFromRating
 from .gameinfo import parse
 from .importer import Importer
@@ -498,6 +499,48 @@ def show_game(request, game_id):
     LogAction(request, "gam-view", is_mutation=False, obj=game)
     page = GameDetailsBuilder(info).GetGameDict(game, request)
     return render(request, "games/game.html", vars(page))
+
+
+def show_draft(request, secret):
+    game_id = decode_draft_token(secret)
+    if game_id is None:
+        raise Http404()
+    game = (
+        Game.objects
+        .select_related("published_revision")
+        .filter(pk=game_id)
+        .first()
+    )
+    if game is None:
+        raise Http404()
+    if game.state == Game.State.PUBLISHED:
+        location = reverse("show_game", kwargs={"game_id": game.id})
+        if query_string := request.META.get("QUERY_STRING"):
+            location = f"{location}?{query_string}"
+        return redirect(location)
+    if game.state != Game.State.DRAFT:
+        raise Http404()
+    revision = (
+        game.published_revision
+        or game.gamerevision_set.order_by("-created_at", "-id").first()
+    )
+    if revision is None:
+        return render(
+            request,
+            "games/error.html",
+            {"message": "У черновика нет версии."},
+            status=500,
+        )
+    info = parse(revision.canonical_text)
+    LogAction(request, "gam-view", is_mutation=False, obj=game)
+    page = GameDetailsBuilder(info).GetGameDict(game, request)
+    response = render(
+        request,
+        "games/game.html",
+        {**vars(page), "is_draft": True},
+    )
+    response["X-Robots-Tag"] = "noindex, nofollow"
+    return response
 
 
 def show_author(request, author_id):

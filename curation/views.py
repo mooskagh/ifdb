@@ -49,6 +49,7 @@ from django_celery_beat.models import IntervalSchedule, PeriodicTask
 
 from core.models import BlogFeed, FeedCache
 from core.tasks import fetch_feeds
+from games.draft_token import encode_draft_token
 from games.fetcher import FetchOutcome, fetch_url
 from games.gameinfo import GameInfo, parse
 from games.importer.discord import PostNewGameToDiscord
@@ -2748,6 +2749,14 @@ def history_detail(request, game_id):
             "history": curation,
             "curation": curation,
             "game": game,
+            "draft_url": (
+                reverse(
+                    "show_draft",
+                    kwargs={"secret": encode_draft_token(game.pk)},
+                )
+                if game.state == Game.State.DRAFT
+                else None
+            ),
             "sources": sources,
             "link_source_candidates": _link_source_candidates(game),
             "playable_files": playable_files,
