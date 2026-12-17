@@ -73,8 +73,40 @@ class DraftViewTests(TestCase):
         response = self.client.get(url)
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Secret Draft")
-        self.assertContains(response, "Это черновик игры.")
+        self.assertContains(
+            response, "Это черновик игры. Страница доступна только по ссылке."
+        )
         self.assertEqual(response["X-Robots-Tag"], "noindex, nofollow")
+
+    def test_draft_uses_latest_accepted_or_proposed_ignoring_rejected(
+        self,
+    ) -> None:
+        game = self._make_game(
+            "Old Accepted",
+            state=Game.State.DRAFT,
+            with_published_revision=True,
+        )
+        GameRevision.objects.create(
+            game=game,
+            created_at=timezone.now(),
+            origin=GameRevision.Origin.MANUAL_EDIT,
+            status=GameRevision.Status.PROPOSED,
+            canonical_text='---\n- name: "Newer Proposed"\n---\n',
+        )
+        GameRevision.objects.create(
+            game=game,
+            created_at=timezone.now(),
+            origin=GameRevision.Origin.MANUAL_EDIT,
+            status=GameRevision.Status.REJECTED,
+            canonical_text='---\n- name: "Newest Rejected"\n---\n',
+        )
+        url = reverse(
+            "show_draft", kwargs={"secret": encode_draft_token(game.id)}
+        )
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Newer Proposed")
+        self.assertNotContains(response, "Newest Rejected")
 
     def test_regular_user_can_view_draft_without_vote_or_comment_controls(
         self,
