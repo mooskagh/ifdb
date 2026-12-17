@@ -33,6 +33,7 @@ from .models import (
     GameAuthorRole,
     GameComment,
     GameCommentVote,
+    GameRevision,
     GameTag,
     GameTagCategory,
     GameURLCategory,
@@ -505,12 +506,7 @@ def show_draft(request, secret):
     game_id = decode_draft_token(secret)
     if game_id is None:
         raise Http404()
-    game = (
-        Game.objects
-        .select_related("published_revision")
-        .filter(pk=game_id)
-        .first()
-    )
+    game = Game.objects.filter(pk=game_id).first()
     if game is None:
         raise Http404()
     if game.state == Game.State.PUBLISHED:
@@ -521,8 +517,15 @@ def show_draft(request, secret):
     if game.state != Game.State.DRAFT:
         raise Http404()
     revision = (
-        game.published_revision
-        or game.gamerevision_set.order_by("-created_at", "-id").first()
+        game.gamerevision_set
+        .filter(
+            status__in=[
+                GameRevision.Status.ACCEPTED,
+                GameRevision.Status.PROPOSED,
+            ]
+        )
+        .order_by("-created_at", "-id")
+        .first()
     )
     if revision is None:
         return render(
