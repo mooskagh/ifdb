@@ -3417,22 +3417,23 @@ def edit_diff(request, edit_id):
                                 ]
                             )
                         final_edit = correction
-            elif action in {"reject", "reject_canonical"}:
-                _reject_edit(
-                    edit,
-                    curation,
-                    before,
-                    request.user,
-                    update_overrides=True,
-                )
-            elif action == "reject_repropose":
-                _reject_edit(
-                    edit,
-                    curation,
-                    before,
-                    request.user,
-                    update_overrides=False,
-                )
+            elif action in {
+                "reject",
+                "reject_canonical",
+                "reject_repropose",
+            }:
+                try:
+                    _reject_edit(
+                        edit,
+                        curation,
+                        before,
+                        request.user,
+                        update_overrides=action != "reject_repropose",
+                    )
+                except ValueError as exc:
+                    transaction.set_rollback(True)
+                    messages.error(request, str(exc))
+                    return redirect("curation_edit_diff", edit_id=edit.pk)
         return _redirect_after_edit(
             request.POST.get("next"),
             final_edit,
