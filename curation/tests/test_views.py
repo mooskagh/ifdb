@@ -1680,6 +1680,47 @@ class EditDiffViewTest(TestCase):
         self.assertEqual(history.state, GameCuration.State.SETTLED)
         self.assertEqual(edit.game.title, "Old Title")
 
+    def test_reject_draft_with_playable_shows_error_instead_of_500(self):
+        from play.models import Playable
+
+        draft = Game.objects.create(
+            title="Draft With Playable",
+            state=Game.State.DRAFT,
+            creation_time=self.now,
+        )
+        curation = GameCuration.objects.create(
+            game=draft,
+            state=GameCuration.State.NEEDS_ATTENTION,
+        )
+        edit = GameRevision.objects.create(
+            game=draft,
+            created_at=self.now,
+            origin=GameRevision.Origin.MANUAL_EDIT,
+            status=GameRevision.Status.PROPOSED,
+            canonical_text='---\n- name: "Draft With Playable"\n---\n',
+        )
+        Playable.objects.create(
+            game=draft,
+            slug="draft-playable",
+            template="external",
+            state=Playable.State.READY,
+        )
+
+        response = self.client.post(
+            f"/curation/edits/{edit.pk}/",
+            {"action": "reject_repropose"},
+            follow=True,
+        )
+
+        self.assertRedirects(response, f"/curation/edits/{edit.pk}/")
+        self.assertContains(response, "Playables")
+        edit.refresh_from_db()
+        draft.refresh_from_db()
+        curation.refresh_from_db()
+        self.assertEqual(edit.status, GameRevision.Status.PROPOSED)
+        self.assertEqual(draft.state, Game.State.DRAFT)
+        self.assertEqual(curation.state, GameCuration.State.NEEDS_ATTENTION)
+
     def test_reject_updates_overrides_as_reverted_diff(self):
         cat = GameTagCategory.objects.get(symbolic_id="tag")
         old_tag = GameTag.objects.create(category=cat, name="keep_tag")
