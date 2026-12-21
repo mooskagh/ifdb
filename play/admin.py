@@ -19,6 +19,7 @@ class PlayableAdmin(_PlayableAdminBase):
     list_display = [
         "pk",
         "slug",
+        "label",
         "game",
         "game_url",
         "template",
@@ -30,7 +31,7 @@ class PlayableAdmin(_PlayableAdminBase):
         "updated",
     ]
     list_filter = ["state", "visible", "template"]
-    search_fields = ["pk", "slug", "game__title", "template"]
+    search_fields = ["pk", "slug", "label", "game__title", "template"]
     raw_id_fields = ["game", "game_url"]
     readonly_fields = ["created", "updated"]
 

@@ -67,6 +67,9 @@ class Playable(models.Model):
     visible: models.BooleanField[bool, bool] = models.BooleanField(
         default=True,
     )
+    label: models.CharField[str, str] = models.CharField(
+        max_length=128, blank=True, default=""
+    )
     player_name: models.CharField[str | None, str | None] = models.CharField(
         max_length=128, null=True, blank=True
     )

@@ -328,10 +328,13 @@
                             <div class="curation-playable-actions-group">
                                 <form method="post" action="{% url 'curation_history_playable_rename' game.pk item.playable.pk %}" class="curation-playable-form">
                                     {% csrf_token %}
-                                    <div class="curation-playable-form-group">
-                                        <input type="text" name="domain_name" value="{{ item.playable.slug|default:'' }}" placeholder="✨" class="curation-playable-domain-input" autocomplete="off" spellcheck="false">
-                                        <span class="curation-playable-domain-label">.{{ playable_base_domain }}</span>
-                                        <button type="submit">переименовать</button>
+                                    <div class="curation-playable-form-group" style="flex-wrap: wrap; gap: 4px;">
+                                        <span style="display: inline-flex; align-items: center; white-space: nowrap;">
+                                            <input type="text" name="domain_name" value="{{ item.playable.slug|default:'' }}" placeholder="✨" class="curation-playable-domain-input" autocomplete="off" spellcheck="false">
+                                            <span class="curation-playable-domain-label">.{{ playable_base_domain }}</span>
+                                        </span>
+                                        <input type="text" name="label" value="{{ item.playable.label }}" placeholder="надпись на кнопке" style="font-size: 11px; padding: 2px 4px; width: 140px;" title="Надпись на кнопке (пусто — по умолчанию)">
+                                        <button type="submit">сохранить</button>
                                     </div>
                                 </form>
                                 <form method="post" action="{% url 'curation_history_playable_visibility' game.pk item.playable.pk %}" class="curation-playable-form" style="display: flex; align-items: center; gap: 6px;">
@@ -458,10 +461,13 @@
                         <div class="curation-playable-actions-group">
                             <form method="post" action="{% url 'curation_history_playable_rename' game.pk p.pk %}" class="curation-playable-form">
                                 {% csrf_token %}
-                                <div class="curation-playable-form-group">
-                                    <input type="text" name="domain_name" value="{{ p.slug|default:'' }}" class="curation-playable-domain-input" autocomplete="off" spellcheck="false" title="Доменное имя">
-                                    <span class="curation-playable-domain-label">.{{ playable_base_domain }}</span>
+                                <div class="curation-playable-form-group" style="flex-wrap: wrap; gap: 4px;">
+                                    <span style="display: inline-flex; align-items: center; white-space: nowrap;">
+                                        <input type="text" name="domain_name" value="{{ p.slug|default:'' }}" class="curation-playable-domain-input" autocomplete="off" spellcheck="false" title="Доменное имя">
+                                        <span class="curation-playable-domain-label">.{{ playable_base_domain }}</span>
+                                    </span>
                                     <input type="text" name="upstream" value="{{ p.config.upstream|default:'' }}" placeholder="прокси: 127.0.0.1:8080" style="font-size: 11px; padding: 2px 4px; width: 130px;" title="Caddy upstream (опционально)">
+                                    <input type="text" name="label" value="{{ p.label }}" placeholder="надпись на кнопке" style="font-size: 11px; padding: 2px 4px; width: 140px;" title="Надпись на кнопке (пусто — по умолчанию)">
                                     <button type="submit">сохранить</button>
                                 </div>
                             </form>
@@ -504,6 +510,7 @@
                     <span class="curation-playable-domain-label">.{{ playable_base_domain }}</span>
                     <input type="text" name="upstream" placeholder="прокси: 127.0.0.1:8080" style="font-size: 11px; padding: 2px 4px; width: 140px;" title="Caddy upstream (например 127.0.0.1:8080, опционально)">
                     <input type="text" name="player_name" placeholder="движок/плеер" style="font-size: 11px; padding: 2px 4px; width: 100px;" title="Название движка (опционально)">
+                    <input type="text" name="label" placeholder="надпись на кнопке" style="font-size: 11px; padding: 2px 4px; width: 140px;" title="Надпись на кнопке (опционально)">
                     <button type="submit">Привязать сайт</button>
                 </div>
             </form>

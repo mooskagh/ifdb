@@ -60,7 +60,7 @@
                             href="http{% if request.is_secure %}s{% endif %}://{{ p.slug }}.{{ playable_base_domain }}"
                             target="_blank">
                                 <svg><use href="{% static 'iconset.svg' %}#play"></use></svg>
-                                Играть на {{ playable_base_domain }}
+                                {% if p.label %}{{ p.label }}{% else %}Играть на {{ playable_base_domain }}{% endif %}
                         </a>
                     {% endfor %}
                     {% for x in online %}

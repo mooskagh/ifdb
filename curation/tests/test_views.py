@@ -5653,6 +5653,23 @@ class SourceViewsTest(TestCase):
         self.assertEqual(playable.config, {"upstream": "127.0.0.1:9090"})
         mock_caddy.assert_called_once_with(playable)
 
+        # Updating only label saves it without triggering Caddy update
+        mock_caddy.reset_mock()
+        resp = self.client.post(
+            f"/curation/{game.pk}/playables/{playable.pk}/rename/",
+            {
+                "domain_name": "ext-new",
+                "upstream": "127.0.0.1:9090",
+                "label": "Играть (спецверсия)",
+            },
+        )
+        self.assertRedirects(
+            resp, f"/curation/{game.pk}/?check_compatibility=1"
+        )
+        playable.refresh_from_db()
+        self.assertEqual(playable.label, "Играть (спецверсия)")
+        mock_caddy.assert_not_called()
+
     def test_history_playable_regenerate_external_rejected(self):
         ts = timezone.now()
         game = Game.objects.create(
