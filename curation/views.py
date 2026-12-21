@@ -2903,6 +2903,7 @@ def history_playable_create(request, game_id: int):
         else True
     )
 
+    label = request.POST.get("label", "").strip()
     new_playable = Playable.objects.create(
         game=game,
         game_url=game_url,
@@ -2913,6 +2914,7 @@ def history_playable_create(request, game_id: int):
         slug=slug,
         state=Playable.State.PENDING,
         visible=visible,
+        label=label,
     )
 
     generate_playable.delay(new_playable.pk)
@@ -2978,8 +2980,15 @@ def history_playable_rename(request, game_id, playable_id):
         )
         return redirect(redirect_url)
 
+    slug_changed = playable.slug != domain_name
     config_changed = False
     player_name_changed = False
+    label_changed = False
+    if "label" in request.POST:
+        new_label = request.POST.get("label", "").strip()
+        if new_label != playable.label:
+            playable.label = new_label
+            label_changed = True
     if playable.is_external:
         if "upstream" in request.POST or "redirect" in request.POST:
             upstream = request.POST.get("upstream", "").strip()
@@ -3007,23 +3016,29 @@ def history_playable_rename(request, game_id, playable_id):
                 player_name_changed = True
 
     if (
-        playable.slug == domain_name
+        not slug_changed
         and not config_changed
         and not player_name_changed
+        and not label_changed
     ):
         messages.info(request, "Настройки сайта не изменились.")
         return redirect(redirect_url)
 
-    update_fields = ["slug", "updated"]
-    playable.slug = domain_name
+    update_fields = ["updated"]
+    if slug_changed:
+        playable.slug = domain_name
+        update_fields.append("slug")
     if config_changed:
         update_fields.append("config")
     if player_name_changed:
         update_fields.append("player_name")
+    if label_changed:
+        update_fields.append("label")
     playable.save(update_fields=update_fields)
 
     if (
-        getattr(settings, "CADDY_ADMIN_URL", None)
+        (slug_changed or config_changed)
+        and getattr(settings, "CADDY_ADMIN_URL", None)
         and playable.state == Playable.State.READY
     ):
         if not configure_caddy_playable(playable):
@@ -3086,6 +3101,7 @@ def history_playable_create_external(
     upstream = request.POST.get("upstream", "").strip()
     redirect_target = request.POST.get("redirect", "").strip()
     player_name = request.POST.get("player_name", "").strip() or None
+    label = request.POST.get("label", "").strip()
 
     config: dict[str, object] = {}
     if upstream:
@@ -3109,6 +3125,7 @@ def history_playable_create_external(
         slug=slug,
         state=Playable.State.READY,
         visible=visible,
+        label=label,
         player_name=player_name,
     )
 

@@ -350,6 +350,19 @@ Game Description
         self.assertNotEqual(pos_other, -1)
         self.assertLess(pos_playable, pos_other)
 
+        # Custom label overrides default "Играть на <domain>"
+        playable.label = "Играть в ремейк"
+        playable.save(update_fields=["label"])
+        response = self.client.get(reverse("show_game", args=[game.id]))
+        self.assertContains(response, "Играть в ремейк")
+        self.assertNotContains(response, expected_btn)
+
+        # Clearing label falls back to default
+        playable.label = ""
+        playable.save(update_fields=["label"])
+        response = self.client.get(reverse("show_game", args=[game.id]))
+        self.assertContains(response, expected_btn)
+
         # When visible is False, button should not be rendered
         playable.visible = False
         playable.save(update_fields=["visible"])
